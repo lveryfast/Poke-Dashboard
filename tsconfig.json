@@ -19,7 +19,11 @@
       }
     ],
     "paths": {
-      "@/*": ["./src/*"]
+      "@/*": ["./src/*"],
+      "@/shared/*": ["./src/shared/*"],
+      "@/features/*": ["./src/features/*"],
+      "@/mocks/*": ["./src/mocks/*"],
+      "@/lib/*": ["./src/lib/*"]
     }
   },
   "include": [
