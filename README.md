@@ -1,36 +1,77 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Poke Dashboard - Prueba Técnica OMC
 
-## Getting Started
+Aplicación web para gestionar un equipo Pokémon con análisis estratégico.
 
-First, run the development server:
+## 🚀 Características
+
+- **Gestión de Equipo Pokémon**: Agrega hasta 6 pokémon a tu equipo desde la Pokédex
+- **Análisis de Equipo**: Análisis estratégico con recomendaciones basadas en estadísticas
+- **Sistema de Temas**: Modo claro/oscuro
+- **Diseño Responsivo**: Funciona en dispositivos móviles y escritorio
+- **Pokédex**: Explora los primeros 1000 Pokémon de la primera generación
+- **Filtros**: Busca Pokémon por nombre y tipo
+
+## 🛠️ Tecnologías
+
+- **Framework**: Next.js 16 (App Router)
+- **UI**: React 19 + Tailwind CSS 4
+- **Estado**: Zustand
+- **Datos**: PokéAPI
+- **Iconos**: Lucide React
+
+## 📋 Requisitos
+
+- Node.js 18+
+- npm o yarn
+
+## 🏃‍♂️ Ejecutar el proyecto
 
 ```bash
+# Instalar dependencias
+npm install
+
+# Iniciar servidor de desarrollo
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+
+# Construir para producción
+npm run build
+
+# Iniciar servidor de producción
+npm start
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## 📁 Estructura del Proyecto
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```
+src/
+├── app/                    # Páginas de Next.js
+│   ├── page.tsx           # Dashboard principal
+│   ├── pokemon/           # Página Pokédex
+│   ├── leads/             # Página de Leads (CRM)
+│   └── layout.tsx         # Layout principal
+├── features/               # Funcionalidades por módulo
+│   ├── pokemon/           # Módulo Pokémon
+│   │   ├── components/    # Componentes UI
+│   │   ├── hooks/         # Custom hooks
+│   │   ├── services/      # Servicios API
+│   │   └── types/         # Tipos TypeScript
+│   ├── dashboard/         # Componentes del dashboard
+│   ├── leads/            # Módulo de Leads
+│   └── ai-summary/        # Análisis de IA
+└── shared/                # Componentes compartidos
+    └── components/         # Button, Input, Modal, etc.
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## 🎨 Personalización
 
-## Learn More
+### Temas
 
-To learn more about Next.js, take a look at the following resources:
+El sistema de temas se maneja con Zustand en `src/features/pokemon/hooks/useThemeStore.ts`
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+### Colores
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+El color principal de la aplicación es rojo (`red-500`), definido en los componentes Button y StatCard.
 
-## Deploy on Vercel
+## 📝 Licencia
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+MIT

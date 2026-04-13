@@ -50,9 +50,9 @@ export function Pagination({
                 key={pageNum}
                 onClick={() => onPageChange(pageNum)}
                 className={cn(
-                  "h-8 w-8 rounded-lg text-sm font-medium transition-colors focus:outline-none focus:ring-2 focus:ring-blue-500",
+                  "h-8 w-8 rounded-lg text-sm font-medium transition-colors focus:outline-none focus:ring-2 focus:ring-red-500",
                   page === pageNum
-                    ? "bg-blue-600 text-white"
+                    ? "bg-red-600 text-white"
                     : "text-zinc-600 hover:bg-zinc-100"
                 )}
                 aria-label={`Page ${pageNum}`}

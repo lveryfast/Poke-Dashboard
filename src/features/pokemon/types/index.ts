@@ -4,29 +4,29 @@ export interface Pokemon {
   height: number;
   weight: number;
   base_experience: number;
-  sprites: {
-    front_default: string;
-    front_shiny: string;
-    other: {
-      "official-artwork": {
-        front_default: string;
+  sprites?: {
+    front_default?: string;
+    front_shiny?: string;
+    other?: {
+      "official-artwork"?: {
+        front_default?: string;
       };
     };
   };
-  types: {
+  types?: {
     slot: number;
     type: {
       name: string;
       url: string;
     };
   }[];
-  stats: {
+  stats?: {
     base_stat: number;
     stat: {
       name: string;
     };
   }[];
-  abilities: {
+  abilities?: {
     ability: {
       name: string;
       is_hidden: boolean;

@@ -51,19 +51,19 @@ export function PokemonTable({ pokemonList, onView }: PokemonTableProps) {
             </Td>
             <Td>
               <img
-                src={pokemon.sprites.other["official-artwork"].front_default || pokemon.sprites.front_default}
+                src={pokemon.sprites?.other?.["official-artwork"]?.front_default || pokemon.sprites?.front_default}
                 alt={pokemon.name}
                 className="h-16 w-16 object-contain"
               />
             </Td>
             <Td>
               <div className="flex gap-1">
-                {pokemon.types.map((t) => (
+                {pokemon.types?.map((t) => (
                   <span
                     key={t.slot}
-                    className={`px-2 py-0.5 rounded-full text-xs text-white font-medium ${getPokemonTypeColor(t.type.name)}`}
+                    className={`px-2 py-0.5 rounded-full text-xs text-white font-medium ${getPokemonTypeColor(t.type?.name)}`}
                   >
-                    {getPokemonTypeName(t.type.name)}
+                    {getPokemonTypeName(t.type?.name)}
                   </span>
                 ))}
               </div>
@@ -76,9 +76,9 @@ export function PokemonTable({ pokemonList, onView }: PokemonTableProps) {
             </Td>
             <Td>
               <div className="flex flex-wrap gap-1 max-w-[200px]">
-                {pokemon.stats.slice(0, 3).map((s) => (
-                  <span key={s.stat.name} className="text-xs text-zinc-500">
-                    {statNamesEs[s.stat.name] || s.stat.name}: {s.base_stat}
+                {pokemon.stats?.slice(0, 3).map((s) => (
+                  <span key={s.stat?.name} className="text-xs text-zinc-500">
+                    {statNamesEs[s.stat?.name] || s.stat?.name}: {s.base_stat}
                   </span>
                 ))}
               </div>

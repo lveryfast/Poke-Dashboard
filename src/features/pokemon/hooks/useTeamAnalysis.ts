@@ -76,6 +76,43 @@ export function useTeamAnalysis() {
   const [error, setError] = useState<string | null>(null);
   const { team } = useTeamStore();
 
+  // Calcular tipos únicos en el equipo
+  const getUniqueTypes = () => {
+    const teamTypes = new Set<string>();
+    team.forEach((p) => {
+      p.types?.forEach((t) => {
+        if (t.type?.name) teamTypes.add(t.type.name);
+      });
+    });
+    return teamTypes.size;
+  };
+
+  // Calcular fuerza del equipo en tiempo real
+  const calculateTeamStrength = () => {
+    if (team.length === 0) return 0;
+
+    let avgAttack = 0;
+    let avgDefense = 0;
+    let avgSpeed = 0;
+
+    team.forEach((p) => {
+      avgAttack += p.stats?.find(s => s.stat.name === "attack")?.base_stat || 0;
+      avgDefense += p.stats?.find(s => s.stat.name === "defense")?.base_stat || 0;
+      avgSpeed += p.stats?.find(s => s.stat.name === "speed")?.base_stat || 0;
+    });
+
+    avgAttack = Math.round(avgAttack / team.length);
+    avgDefense = Math.round(avgDefense / team.length);
+    avgSpeed = Math.round(avgSpeed / team.length);
+
+    return Math.min(100, Math.round(
+      (avgAttack / 150 * 30) +
+      (avgDefense / 150 * 25) +
+      (avgSpeed / 150 * 25) +
+      (team.length === 6 ? 20 : team.length * 3)
+    ));
+  };
+
   const analyzeTeam = async () => {
     if (team.length === 0) {
       setError("Agrega Pokémon a tu equipo primero");
@@ -100,11 +137,11 @@ export function useTeamAnalysis() {
       let avgSpeed = 0;
       
       team.forEach((p) => {
-        const attack = p.stats.find(s => s.stat.name === "attack")?.base_stat || 0;
-        const defense = p.stats.find(s => s.stat.name === "defense")?.base_stat || 0;
-        const spAttack = p.stats.find(s => s.stat.name === "special-attack")?.base_stat || 0;
-        const spDefense = p.stats.find(s => s.stat.name === "special-defense")?.base_stat || 0;
-        const speed = p.stats.find(s => s.stat.name === "speed")?.base_stat || 0;
+        const attack = p.stats?.find(s => s.stat.name === "attack")?.base_stat || 0;
+        const defense = p.stats?.find(s => s.stat.name === "defense")?.base_stat || 0;
+        const spAttack = p.stats?.find(s => s.stat.name === "special-attack")?.base_stat || 0;
+        const spDefense = p.stats?.find(s => s.stat.name === "special-defense")?.base_stat || 0;
+        const speed = p.stats?.find(s => s.stat.name === "speed")?.base_stat || 0;
         
         avgAttack += attack;
         avgDefense += defense;
@@ -122,7 +159,7 @@ export function useTeamAnalysis() {
       // 2. Analizar cobertura de tipos
       const teamTypes = new Set<string>();
       team.forEach((p) => {
-        p.types.forEach((t) => teamTypes.add(t.type.name));
+        p.types?.forEach((t) => teamTypes.add(t.type?.name));
       });
 
       const typeCoverage: Record<string, boolean> = {};
@@ -215,18 +252,13 @@ export function useTeamAnalysis() {
     }
   };
 
-  // Auto-analizar cuando cambia el equipo
-  useEffect(() => {
-    if (team.length > 0 && analysis) {
-      // Revalidar si hay cambios significativos
-    }
-  }, [team.length]);
-
   return {
     analysis,
     isLoading,
     error,
     analyzeTeam,
     teamSize: team.length,
+    getUniqueTypes,
+    calculateTeamStrength,
   };
 }

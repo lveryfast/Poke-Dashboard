@@ -7,42 +7,96 @@ interface PokemonTypeResponse {
 }
 
 const POKE_API_BASE = "https://pokeapi.co/api/v2";
+const MAX_POKEMON = 1000;
 
-async function fetchPokemonList(offset: number = 0, limit: number = 20): Promise<{ results: PokemonListItem[]; count: number }> {
-  const res = await fetch(`${POKE_API_BASE}/pokemon?offset=${offset}&limit=${limit}`);
-  if (!res.ok) throw new Error("Failed to fetch pokemon list");
-  return res.json();
+let listCache: PokemonListItem[] = [];
+let listCachePromise: Promise<{ results: PokemonListItem[]; count: number }> | null = null;
+
+async function fetchAllPokemonList(): Promise<{ results: PokemonListItem[]; count: number }> {
+  if (listCache.length > 0) {
+    return { results: listCache, count: listCache.length };
+  }
+  if (listCachePromise) {
+    const data = await listCachePromise;
+    return data;
+  }
+  listCachePromise = fetch(`${POKE_API_BASE}/pokemon?offset=0&limit=${MAX_POKEMON}`)
+    .then(res => {
+      if (!res.ok) throw new Error("Failed to fetch pokemon list");
+      return res.json();
+    })
+    .then(data => {
+      listCache = data.results;
+      return data;
+    });
+  const data = await listCachePromise;
+  listCachePromise = null;
+  return data;
 }
 
 export async function fetchPokemon(
   page: number = 1,
-  pageSize: number = 10,
+  pageSize: number = 12,
   filters: PokemonFilters = { search: "", type: "" }
 ): Promise<PaginatedResponse<Pokemon>> {
-  const offset = (page - 1) * pageSize;
-  
-  const listRes = await fetchPokemonList(offset, pageSize);
-  let filtered = listRes.results;
+  // Asegurar que la lista esté cargada
+  const listData = await fetchAllPokemonList();
+  let filtered = listData.results;
 
+  // Filtrar por nombre primero
   if (filters.search) {
     const search = filters.search.toLowerCase();
-    filtered = filtered.filter((p) => p.name.toLowerCase().includes(search));
+    filtered = filtered.filter((p) => p.name.includes(search));
+    
+    if (filtered.length === 0) {
+      return {
+        data: [],
+        total: 0,
+        page,
+        pageSize,
+        totalPages: 0,
+      };
+    }
   }
 
-  if (filters.type) {
-    const pokemonPromises = filtered.map(async (p) => {
-      const res = await fetch(p.url);
-      if (!res.ok) return null;
-      return res.json();
-    });
-    const pokemonData = await Promise.all(pokemonPromises);
-    const data = pokemonData.filter((p): p is Pokemon => 
-      p !== null && p.types.some((t: PokemonTypeResponse) => t.type.name === filters.type)
-    );
-    filtered = data.map(p => ({ name: p.name, url: `${POKE_API_BASE}/pokemon/${p.id}/` }));
+  // Si hay filtro de tipo, usar el endpoint de tipos
+  const filterType = filters.type as string;
+  if (filterType && filterType !== "") {
+    try {
+      const typeRes = await fetch(`${POKE_API_BASE}/type/${filterType}`);
+      if (!typeRes.ok) throw new Error("Type not found");
+      const typeData = await typeRes.json();
+      
+      const typePokemonUrls = typeData.pokemon?.map((p: { pokemon: { url: string } }) => p.pokemon.url) || [];
+      const typePokemonNames = new Set(typePokemonUrls.map((url: string) => url.split('/').filter(Boolean).pop()));
+      
+      filtered = filtered.filter((p) => {
+        const id = p.url.split('/').filter(Boolean).pop();
+        return typePokemonNames.has(id);
+      });
+      
+      if (filtered.length === 0) {
+        return {
+          data: [],
+          total: 0,
+          page,
+          pageSize,
+          totalPages: 0,
+        };
+      }
+    } catch (e) {
+      console.error("Error filtering by type:", e);
+    }
   }
 
-  const pokemonPromises = filtered.map(async (p) => {
+  // Ahora paginar los resultados filtrados
+  const total = filtered.length;
+  const totalPages = Math.ceil(total / pageSize);
+  const start = (page - 1) * pageSize;
+  const paginatedItems = filtered.slice(start, start + pageSize);
+
+  // Obtener los detalles de Pokémon para la página
+  const pokemonPromises = paginatedItems.map(async (p) => {
     const id = p.url.split('/').filter(Boolean).pop();
     const res = await fetch(`${POKE_API_BASE}/pokemon/${id}`);
     if (!res.ok) return null;
@@ -51,14 +105,13 @@ export async function fetchPokemon(
 
   const pokemonData = await Promise.all(pokemonPromises);
   const data = pokemonData.filter((p): p is Pokemon => p !== null);
-  const total = listRes.count;
 
   return {
     data,
     total,
     page,
     pageSize,
-    totalPages: Math.ceil(total / pageSize),
+    totalPages,
   };
 }
 
@@ -97,18 +150,18 @@ const typeNamesEs: Record<string, string> = {
   normal: "Normal",
   fire: "Fuego",
   water: "Agua",
-  electric: "Eléctrico",
+  electric: "Electrico",
   grass: "Planta",
   ice: "Hielo",
   fighting: "Lucha",
   poison: "Veneno",
   ground: "Tierra",
   flying: "Volador",
-  psychic: "Psíquico",
+  psychic: "Psiquico",
   bug: "Bicho",
   rock: "Roca",
   ghost: "Fantasma",
-  dragon: "Dragón",
+  dragon: "Dragon",
   dark: "Siniestro",
   steel: "Acero",
   fairy: "Hada",

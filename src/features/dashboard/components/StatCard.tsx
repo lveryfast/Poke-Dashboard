@@ -18,14 +18,14 @@ export function StatCard({ title, value, icon: Icon, trend, className }: StatCar
   return (
     <div
       className={cn(
-        "rounded-xl bg-white p-6 shadow-sm border border-zinc-200",
+        "rounded-xl bg-white dark:bg-zinc-800 p-6 shadow-sm border border-zinc-200 dark:border-zinc-700",
         className
       )}
     >
       <div className="flex items-start justify-between">
         <div>
-          <p className="text-sm font-medium text-zinc-500">{title}</p>
-          <p className="mt-2 text-3xl font-bold text-zinc-900">{value}</p>
+          <p className="text-sm font-medium text-zinc-500 dark:text-zinc-400">{title}</p>
+          <p className="mt-2 text-3xl font-bold text-zinc-900 dark:text-white">{value}</p>
           {trend && (
             <p
               className={cn(
@@ -38,8 +38,8 @@ export function StatCard({ title, value, icon: Icon, trend, className }: StatCar
             </p>
           )}
         </div>
-        <div className="flex h-12 w-12 items-center justify-center rounded-lg bg-blue-50">
-          <Icon className="h-6 w-6 text-blue-600" />
+        <div className="flex h-12 w-12 items-center justify-center rounded-lg bg-red-100 dark:bg-red-900/30">
+          <Icon className="h-6 w-6 text-red-500" />
         </div>
       </div>
     </div>

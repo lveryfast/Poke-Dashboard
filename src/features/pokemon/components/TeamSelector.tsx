@@ -1,7 +1,6 @@
 "use client";
 
-import { Plus, X, Users, Trophy } from "lucide-react";
-import { Button } from "@/shared/components";
+import { X, Users, Trash2 } from "lucide-react";
 import { useTeamStore } from "../hooks/useTeamStore";
 
 const typeColors: Record<string, string> = {
@@ -29,92 +28,77 @@ function getTypeColor(type: string): string {
   return typeColors[type] || "bg-zinc-400";
 }
 
-export function TeamSelector({ pokemon, compact = false }: { pokemon: any; compact?: boolean }) {
-  const { team, addToTeam, removeFromTeam, isInTeam } = useTeamStore();
-  const inTeam = isInTeam(pokemon.id);
-  const canAdd = team.length < 6 && !inTeam;
-
-  if (compact) {
-    return (
-      <button
-        onClick={() => inTeam ? removeFromTeam(pokemon.id) : addToTeam(pokemon)}
-        disabled={!canAdd && !inTeam}
-        className={`p-1.5 rounded-lg transition-colors ${
-          inTeam 
-            ? "bg-green-100 text-green-600 hover:bg-green-200" 
-            : "bg-zinc-100 text-zinc-400 hover:bg-zinc-200"
-        }`}
-        title={inTeam ? "Quitar del equipo" : "Agregar al equipo"}
-      >
-        {inTeam ? <Trophy className="h-4 w-4" /> : <Plus className="h-4 w-4" />}
-      </button>
-    );
-  }
-
-  return (
-    <Button
-      variant={inTeam ? "secondary" : "primary"}
-      size="sm"
-      onClick={() => inTeam ? removeFromTeam(pokemon.id) : addToTeam(pokemon)}
-      disabled={!canAdd && !inTeam}
-    >
-      {inTeam ? "En equipo" : "Agregar"}
-    </Button>
-  );
+interface TeamDisplayProps {
+  onViewPokemon?: (pokemon: any) => void;
 }
 
-export function TeamDisplay() {
+export function TeamDisplay({ onViewPokemon }: TeamDisplayProps) {
   const { team, removeFromTeam, clearTeam } = useTeamStore();
 
   if (team.length === 0) {
     return (
-      <div className="rounded-xl bg-white p-6 shadow-sm border border-zinc-200 text-center">
+      <div className="rounded-xl bg-white dark:bg-zinc-800 p-6 shadow-md border border-zinc-200 dark:border-zinc-700 text-center">
         <Users className="h-12 w-12 mx-auto text-zinc-300" />
-        <p className="mt-2 text-sm text-zinc-500">
-          Tu equipo esta vacio. Agrega hasta 6 Pokemon.
+        <p className="mt-2 text-sm text-zinc-500 dark:text-zinc-400">
+          Tu equipo está vacío. Agrega hasta 6 pokémon.
         </p>
       </div>
     );
   }
 
   return (
-    <div className="rounded-xl bg-white p-4 shadow-sm border border-zinc-200">
+    <div className="rounded-xl bg-white dark:bg-zinc-800 p-4 shadow-md border border-zinc-200 dark:border-zinc-700">
       <div className="flex items-center justify-between mb-3">
-        <h3 className="font-semibold text-zinc-900">Tu Equipo ({team.length}/6)</h3>
+        <div className="flex items-center gap-2">
+          <img src="/images/pokeball.png" alt="Pokeball" className="w-8 h-8" />
+          <h3 className="font-semibold text-zinc-900 dark:text-white">
+            Equipo Pokémon
+          </h3>
+          <span className="bg-zinc-100 dark:bg-zinc-700 text-zinc-600 dark:text-zinc-300 text-xs px-2 py-0.5 rounded-full">
+            {team.length}/6
+          </span>
+        </div>
         {team.length > 0 && (
           <button
             onClick={clearTeam}
-            className="text-xs text-red-600 hover:text-red-700"
+            className="flex items-center gap-1 text-xs text-red-600 hover:text-red-700 px-2 py-1 rounded hover:bg-red-50 dark:hover:bg-red-900/20"
           >
-            Limpiar todo
+            <Trash2 className="h-3 w-3" />
+            Limpiar
           </button>
         )}
       </div>
-      <div className="flex flex-wrap gap-2">
+      <div className="grid grid-cols-3 sm:grid-cols-3 gap-3">
         {team.map((p) => (
           <div
             key={p.id}
-            className="relative flex items-center gap-2 rounded-full bg-zinc-100 px-3 py-1.5"
+            onClick={() => onViewPokemon?.(p)}
+            className="relative group cursor-pointer"
           >
-            <img
-              src={p.sprites.front_default}
-              alt={p.name}
-              className="h-8 w-8"
-            />
-            <span className="text-sm font-medium capitalize text-zinc-700">
-              {p.name}
-            </span>
-            <div className="flex gap-0.5">
-              {p.types.map((t: any) => (
-                <span
-                  key={t.slot}
-                  className={`h-2 w-2 rounded-full ${getTypeColor(t.type.name)}`}
+            <div className="bg-white dark:bg-zinc-800 rounded-xl p-3 border border-zinc-200 dark:border-zinc-700 shadow-md hover:shadow-lg transition-all">
+              <div className="flex justify-center">
+                <img
+                  src={p.sprites?.other?.["official-artwork"]?.front_default || p.sprites?.front_default || "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/0.png"}
+                  alt={p.name}
+                  className="h-16 w-16"
                 />
-              ))}
+              </div>
+              <p className="text-center text-xs font-medium capitalize text-zinc-700 dark:text-zinc-300 mt-1 truncate">
+                {p.name}
+              </p>
+              <div className="flex justify-center gap-1 mt-1">
+                {p.types?.slice(0, 2).map((t: any) => (
+                  <span
+                    key={t.slot}
+                    className={`h-3 w-3 rounded-full ${getTypeColor(t.type?.name)}`}
+                    title={t.type?.name}
+                  />
+                ))}
+              </div>
             </div>
             <button
-              onClick={() => removeFromTeam(p.id)}
-              className="absolute -top-1 -right-1 h-4 w-4 rounded-full bg-red-500 text-white flex items-center justify-center"
+              onClick={(e) => { e.stopPropagation(); removeFromTeam(p.id); }}
+              className="absolute -top-1 -right-1 h-5 w-5 rounded-full bg-red-500 text-white flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity z-10"
             >
               <X className="h-3 w-3" />
             </button>
